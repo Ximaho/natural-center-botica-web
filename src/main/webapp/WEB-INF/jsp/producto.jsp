@@ -21,11 +21,10 @@
         <h3>Existencias por sucursal</h3>
         <ul>
           <c:forEach var="e" items="${existencias}">
-            <li>${e.nombre}: <b class="${e.stock > 0 ? 'ok' : 'no'}">${e.stock > 0 ? e.stock.toString().concat('
-                unidades') : 'Agotado'}</b></li>
+            <li>${e.nombre}: <b class="${e.stock > 0 ? 'ok' : 'no'}">${e.stock > 0 ? e.stock : 'Agotado'}${e.stock > 0 ? ' unidades' : ''}</b></li>
           </c:forEach>
         </ul>
-        <c:if test="${p.stock > 0}">
+        <c:if test="${p.stock > 0 and (empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE')}">
           <form method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="agregar"><input
               type="hidden" name="id" value="${p.id}">
             <input class="qty" type="number" name="cantidad" value="1" min="1"><button class="btn">Agregar al

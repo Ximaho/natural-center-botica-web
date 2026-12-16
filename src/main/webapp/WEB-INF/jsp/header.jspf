@@ -16,12 +16,14 @@
             <body>
                 <header class="top"><a class="logo" href="${ctx}/catalogo">🌿 Natural Center <span>+ Botica</span></a>
                     <nav><a href="${ctx}/catalogo">Catálogo</a>
-                        <c:if test="${sessionScope.usuario.rol == 'ADMIN'}"><a href="${ctx}/admin">Administrar</a>
+                        <c:if test="${sessionScope.usuario.rol == 'ADMIN'}"><a href="${ctx}/admin">Productos</a><a href="${ctx}/admin/pedidos">Pedidos</a><a href="${ctx}/admin/descuentos">Descuentos</a><a href="${ctx}/admin/reportes">Reportes</a><a href="${ctx}/admin/usuarios">Usuarios</a>
                         </c:if>
+                        <c:if test="${sessionScope.usuario.rol == 'VENDEDOR'}"><a href="${ctx}/vendedor/pedidos">Pedidos</a><a href="${ctx}/vendedor/stock">Stock</a></c:if>
                         <c:if test="${sessionScope.usuario.rol == 'CLIENTE'}"><a href="${ctx}/pedido">Mis pedidos</a>
                         </c:if>
-                        <a href="${ctx}/carrito">🛒 Carrito<c:if test="${not empty sessionScope.carrito}">
-                                (${sessionScope.carrito.size()})</c:if></a>
+                        <c:if test="${not empty sessionScope.usuario}"><a href="${ctx}/perfil">Mi perfil</a></c:if>
+                        <c:if test="${empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE'}"><a href="${ctx}/carrito">🛒 Carrito<c:if test="${not empty sessionScope.carrito}">
+                                (${sessionScope.carrito.size()})</c:if></a></c:if>
                         <c:choose>
                             <c:when test="${empty sessionScope.usuario}"><a href="${ctx}/login">Ingresar</a></c:when>
                             <c:otherwise><a href="${ctx}/logout">Salir (${sessionScope.usuario.nombre})</a>

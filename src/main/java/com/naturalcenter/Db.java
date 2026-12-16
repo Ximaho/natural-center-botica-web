@@ -18,8 +18,9 @@ public class Db {
 			throw new RuntimeException(e);
 		}
 	}
-	public static final String PROD = "SELECT p.*, c.nombre categoria, c.icono, ROUND(p.precio*(100-p.descuento_pct)/100.0,0) precio_final, "
-			+ "COALESCE((SELECT SUM(stock) FROM inventario i WHERE i.producto_id=p.id),0) stock FROM producto p JOIN categoria c ON c.id=p.categoria_id ";
+	public static final String PROD = "SELECT p.*, c.nombre categoria, c.icono, trim_scale(dv.pct) descuento_pct, ROUND(p.precio*(100-dv.pct)/100.0,0) precio_final, "
+			+ "COALESCE((SELECT SUM(stock) FROM inventario i WHERE i.producto_id=p.id),0) stock FROM producto p JOIN categoria c ON c.id=p.categoria_id "
+			+ "JOIN LATERAL (SELECT COALESCE(MAX(d.porcentaje),0) pct FROM descuento d WHERE d.producto_id=p.id AND d.activo AND CURRENT_DATE BETWEEN d.fecha_inicio AND d.fecha_fin) dv ON true ";
 
 	public static Connection conn() throws SQLException {
 		return DriverManager.getConnection(URL, USER, PASS);
@@ -70,7 +71,7 @@ public class Db {
 	}
 
 	public static List<Map<String, Object>> sucursales() {
-		return query("SELECT * FROM sucursal ORDER BY id");
+		return query("SELECT * FROM sucursal WHERE activo ORDER BY id");
 	}
 
 	public static Integer toInt(String s) {
@@ -89,3 +90,4 @@ public class Db {
 			throw new RuntimeException(e);
 		}
 	}
+}

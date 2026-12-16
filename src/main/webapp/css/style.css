@@ -285,3 +285,55 @@ footer {
     font-size: .85rem;
     border-top: 1px solid #e6eee3
 }
+
+/* Reportes (HU-25) y tablas en pantallas pequeñas */
+.tablewrap {
+    overflow-x: auto
+}
+
+.filtros {
+    align-items: flex-end
+}
+
+.filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    flex: 1
+}
+
+.bar {
+    background: var(--g2);
+    border-radius: 6px;
+    height: 10px;
+    min-width: 90px;
+    overflow: hidden
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--g)
+}
+
+@media(max-width:700px) {
+    table {
+        display: block;
+        overflow-x: auto
+    }
+
+    .filtros {
+        align-items: stretch
+    }
+
+    .top nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem .9rem;
+        margin-top: .5rem
+    }
+
+    .top nav a {
+        margin-left: 0
+    }
+}

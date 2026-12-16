@@ -14,7 +14,7 @@
   <p class="price"><fmt:formatNumber value="${p.precio_final}" type="currency" currencySymbol="$" maxFractionDigits="0"/>
     <c:if test="${p.descuento_pct > 0}"><s><fmt:formatNumber value="${p.precio}" type="currency" currencySymbol="$" maxFractionDigits="0"/></s></c:if></p>
   <p class="${p.stock > 0 ? 'ok' : 'no'}">${p.stock > 0 ? 'Disponible' : 'Agotado'}</p>
-  <c:if test="${p.stock > 0}"><form method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="agregar"><input type="hidden" name="id" value="${p.id}">
+  <c:if test="${p.stock > 0 and (empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE')}"><form method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="agregar"><input type="hidden" name="id" value="${p.id}">
     <input class="qty" type="number" name="cantidad" value="1" min="1" max="${p.stock}"><button class="btn">Agregar</button></form></c:if>
 </article></c:forEach></div>
 <%@ include file="footer.jspf" %>
