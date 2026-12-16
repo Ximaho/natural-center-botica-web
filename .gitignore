@@ -25,3 +25,8 @@ Thumbs.db
 # Credenciales locales (no subir contraseñas)
 .env
 *.env
+
+# Metals / Bloop / BSP (VS Code)
+.metals/
+.bloop/
+.bsp/

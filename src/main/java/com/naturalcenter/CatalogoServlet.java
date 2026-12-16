@@ -28,7 +28,7 @@ public class CatalogoServlet extends HttpServlet {
 		req.setAttribute("productos", Db.query(Db.PROD
 				+ "WHERE p.activo AND (?::text IS NULL OR p.nombre ILIKE '%'||?||'%') AND (?::int IS NULL OR p.categoria_id=?) ORDER BY p.nombre",
 				q, q, cat, cat));
-		req.setAttribute("categorias", Db.query("SELECT * FROM categoria ORDER BY id"));
+		req.setAttribute("categorias", Db.query("SELECT * FROM categoria WHERE activo ORDER BY id"));
 		req.getRequestDispatcher("/WEB-INF/jsp/catalogo.jsp").forward(req, res);
 	}
-
+}

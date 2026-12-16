@@ -27,14 +27,26 @@ El negocio atiende en sus locales y a domicilio, pero no tiene un catálogo digi
 - Registro e inicio de sesión.
 - Confirmación de pedido (recoger en sucursal o a domicilio) y consulta de "Mis pedidos".
 
+- Mi perfil: teléfono, dirección, barrio, municipio y contraseña (la dirección se usa al pedir a domicilio).
+
+**Vendedor** (pertenece a una sucursal)
+- Ve y cambia el estado de los pedidos **de su sucursal**.
+- Actualiza las existencias de su sucursal.
+
 **Administrador**
-- Crear y editar productos (precio, descuento, categoría, imagen opcional).
+- Crear y editar productos (precio, categoría, imagen opcional).
 - Gestionar el stock de cada sucursal.
 - "Eliminar" oculta el producto del catálogo sin borrar el historial de pedidos; se puede reactivar.
+- Descuentos con porcentaje y fechas de inicio y fin.
+- Pedidos de todas las sucursales y cambio de estado (PENDIENTE, LISTO, ENTREGADO, CANCELADO). Cancelar devuelve las unidades al inventario.
+- Usuarios: crear administradores y vendedores, activar o desactivar cuentas.
+- **Reportes de ventas** (HU-25): ventas por sucursal y 5 productos más vendidos, con rango de fechas opcional. No cuenta pedidos cancelados.
 
 **Reglas de negocio**
 - Al confirmar un pedido se valida y descuenta el inventario de la sucursal elegida en **una sola transacción**: si falta stock, no se guarda nada.
-- `/admin` solo es accesible para usuarios con rol `ADMIN`; `/pedido` requiere sesión iniciada.
+- `/admin/*` solo para `ADMIN`; `/vendedor/*` solo para `VENDEDOR`; `/pedido` y `/perfil` requieren sesión iniciada.
+- Si un producto del carrito se oculta o deja de existir, se quita del carrito y se avisa al cliente.
+- Los pedidos guardan el precio y el % de descuento del momento de la compra.
 
 ## Tecnologías
 
@@ -55,7 +67,9 @@ El negocio atiende en sus locales y a domicilio, pero no tiene un catálogo digi
 natural-center/
 ├── pom.xml
 ├── sql/
-│   └── schema.sql              # tablas + datos de ejemplo
+│   ├── schema.sql              # instalación nueva: tablas + datos de ejemplo
+│   ├── migracion_v2.sql        # actualiza una base vieja SIN borrar datos
+│   └── migracion_estado.sql    # solo los estados del pedido (ya va dentro de migracion_v2)
 └── src/main/
     ├── java/com/naturalcenter/
     │   ├── Db.java             # conexión y utilidades JDBC
@@ -64,7 +78,13 @@ natural-center/
     │   ├── CatalogoServlet.java# catálogo y detalle de producto
     │   ├── CarritoServlet.java # carrito (en sesión)
     │   ├── PedidoServlet.java  # confirmación y listado de pedidos
-    │   └── AdminServlet.java   # CRUD de productos
+    │   ├── PerfilServlet.java  # mi perfil (HU-24)
+    │   ├── AdminServlet.java   # CRUD de productos y stock
+    │   ├── AdminPedidosServlet.java    # pedidos y estados: admin y vendedor (HU-21)
+    │   ├── AdminDescuentosServlet.java # descuentos con fechas
+    │   ├── AdminUsuariosServlet.java   # crear/activar usuarios
+    │   ├── VendedorStockServlet.java   # stock de la sucursal del vendedor
+    │   └── ReportesServlet.java        # reporte de ventas (HU-25)
     └── webapp/
         ├── index.jsp
         ├── css/style.css
@@ -75,7 +95,7 @@ natural-center/
 
 ## Modelo de datos
 
-Siete entidades: `sucursal`, `usuario`, `categoria`, `producto`, `inventario`, `pedido` y `detalle_pedido`.
+Nueve tablas: `sucursal`, `usuario`, `cliente`, `categoria`, `producto`, `inventario`, `descuento`, `pedido` y `detalle_pedido`. Nada se borra: las tablas llevan `activo`.
 
 ## Requisitos previos
 
@@ -89,6 +109,8 @@ Siete entidades: `sucursal`, `usuario`, `categoria`, `producto`, `inventario`, `
 ### 1. Crear la base de datos
 
 ```bash
+# Si ya tienes una base creada con la versión anterior, NO uses schema.sql (borra todo):
+#   psql -U postgres -d natural_center -f sql/migracion_v2.sql
 psql -U postgres -c "CREATE DATABASE natural_center ENCODING 'UTF8' TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE 'es-CO';"
 psql -U postgres -d natural_center -f sql/schema.sql
 ```
@@ -156,6 +178,8 @@ Después recarga el navegador con `Ctrl + F5`.
 | Rol | Correo | Contraseña |
 |---|---|---|
 | Administrador | `admin@naturalcenter.co` | `admin123` |
+| Vendedor Andalucía | `vendedor.andalucia@naturalcenter.co` | `vendedor123` |
+| Vendedor Bugalagrande | `vendedor.bugalagrande@naturalcenter.co` | `vendedor123` |
 | Cliente | `cliente@correo.com` | `cliente123` |
 
 ## Solución de problemas
@@ -170,4 +194,4 @@ Después recarga el navegador con `Ctrl + F5`.
 
 ## Alcance del prototipo
 
-Este es un prototipo académico. Queda fuera de su alcance: pasarela de pagos, subida de imágenes (se usa una URL opcional), recuperación de contraseña y reportes. Las contraseñas se almacenan con SHA-256; para un entorno real se recomienda usar un algoritmo con sal como bcrypt.
+Este es un prototipo académico. Queda fuera de su alcance: pasarela de pagos, subida de imágenes (se usa una URL opcional), recuperación de contraseña, envío de PDF por correo y sincronización con el sistema de punto de venta. Los reportes son consultas en pantalla (sin PDF ni gráficos). Las contraseñas se almacenan con SHA-256; para un entorno real se recomienda usar un algoritmo con sal como bcrypt.

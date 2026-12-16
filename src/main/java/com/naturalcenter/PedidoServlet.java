@@ -27,6 +27,10 @@ public class PedidoServlet extends HttpServlet {
 	 * sucursal elegida.
 	 */
 	protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+		if (!CarritoServlet.puedeComprar(req.getSession())) {
+			res.sendRedirect("catalogo");
+			return;
+		}
 		var cart = CarritoServlet.cart(req.getSession());
 		Integer suc = Db.toInt(req.getParameter("sucursal"));
 		String tipo = "DOMICILIO".equals(req.getParameter("tipo")) ? "DOMICILIO" : "RECOGER";
@@ -34,15 +38,26 @@ public class PedidoServlet extends HttpServlet {
 			res.sendRedirect("carrito");
 			return;
 		}
+		String dir = req.getParameter("direccion");
+		if ("DOMICILIO".equals(tipo) && (dir == null || dir.isBlank())) {
+			fallo(req, res, "Escribe la dirección de entrega para el domicilio.");
+			return;
+		}
+		if ("RECOGER".equals(tipo))
+			dir = null;
 		try (Connection c = Db.conn()) {
 			c.setAutoCommit(false);
 			try {
 				BigDecimal total = BigDecimal.ZERO;
 				Map<Integer, BigDecimal> precios = new LinkedHashMap<>();
+				Map<Integer, Object> pcts = new LinkedHashMap<>();
 				for (var e : cart.entrySet()) {
-					BigDecimal pf = (BigDecimal) Db.query(c, Db.PROD + "WHERE p.id=? AND p.activo", e.getKey()).get(0)
-							.get("precio_final");
+					var fila = Db.query(c, Db.PROD + "WHERE p.id=? AND p.activo", e.getKey());
+					if (fila.isEmpty())
+						throw new IllegalStateException("Un producto del carrito ya no está disponible. Quítalo e intenta de nuevo.");
+					BigDecimal pf = (BigDecimal) fila.get(0).get("precio_final");
 					precios.put(e.getKey(), pf);
+					pcts.put(e.getKey(), fila.get(0).get("descuento_pct"));
 					total = total.add(pf.multiply(BigDecimal.valueOf(e.getValue())));
 					if (Db.update(c,
 							"UPDATE inventario SET stock=stock-? WHERE producto_id=? AND sucursal_id=? AND stock>=?",
@@ -52,20 +67,29 @@ public class PedidoServlet extends HttpServlet {
 				}
 				int pid = (Integer) Db.query(c,
 						"INSERT INTO pedido(usuario_id,sucursal_id,tipo_entrega,direccion_entrega,total) VALUES (?,?,?,?,?) RETURNING id",
-						uid(req), suc, tipo, req.getParameter("direccion"), total).get(0).get("id");
+						uid(req), suc, tipo, dir, total).get(0).get("id");
 				for (var e : cart.entrySet())
 					Db.update(c,
-							"INSERT INTO detalle_pedido(pedido_id,producto_id,cantidad,precio_unitario) VALUES (?,?,?,?)",
-							pid, e.getKey(), e.getValue(), precios.get(e.getKey()));
+							"INSERT INTO detalle_pedido(pedido_id,producto_id,cantidad,precio_unitario,porcentaje_descuento) VALUES (?,?,?,?,?)",
+							pid, e.getKey(), e.getValue(), precios.get(e.getKey()), pcts.get(e.getKey()));
 				c.commit();
 				cart.clear();
 				res.sendRedirect("pedido?ok=" + pid);
+			} catch (IllegalStateException ex) {
+				c.rollback();
+				fallo(req, res, ex.getMessage());
 			} catch (Exception ex) {
 				c.rollback();
-				req.setAttribute("error", ex.getMessage());
-				req.getRequestDispatcher("/carrito").forward(req, res);
+				throw new ServletException(ex);
 			}
 		} catch (SQLException e) {
 			throw new ServletException(e);
 		}
 	}
+
+	/** Guarda el mensaje en la sesión y vuelve al carrito, que lo muestra. */
+	private static void fallo(HttpServletRequest req, HttpServletResponse res, String msg) throws IOException {
+		req.getSession().setAttribute("errorCarrito", msg);
+		res.sendRedirect("carrito");
+	}
+}

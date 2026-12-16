@@ -10,6 +10,7 @@
     <label>Contraseña<input type="password" name="clave" minlength="6" required></label>
     <label>Teléfono<input name="telefono"></label>
     <label>Dirección<input name="direccion"></label>
+    <label>Barrio<input name="barrio"></label><label>Municipio<input name="municipio"></label>
     <button class="btn">Registrarme</button>
 </form>
 <%@ include file="footer.jspf" %>
