@@ -1,12 +1,17 @@
 package com.naturalcenter;
 
-import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.sql.*;
-import java.util.*;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("/pedido")
 public class PedidoServlet extends HttpServlet {
@@ -27,6 +32,10 @@ public class PedidoServlet extends HttpServlet {
 	 * sucursal elegida.
 	 */
 	protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+		if ("cancelar".equals(req.getParameter("accion"))) {
+			cancelar(req, res);
+			return;
+		}
 		if (!CarritoServlet.puedeComprar(req.getSession())) {
 			res.sendRedirect("catalogo");
 			return;
@@ -86,6 +95,33 @@ public class PedidoServlet extends HttpServlet {
 			throw new ServletException(e);
 		}
 	}
+
+	private void cancelar(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        	Integer id = Db.toInt(req.getParameter("id"));
+        	boolean ok = false;
+        	if (id != null) {
+            	try (Connection c = Db.conn()) {
+                	c.setAutoCommit(false);
+                	try {
+                    	var p = Db.query(c, "SELECT sucursal_id, estado FROM pedido WHERE id=? AND usuario_id=? FOR UPDATE", id, uid(req));
+                    	if (!p.isEmpty() && "PENDIENTE".equals(p.get(0).get("estado"))) {
+                        	Db.update(c, "UPDATE inventario i SET stock = i.stock + d.cantidad FROM detalle_pedido d WHERE d.pedido_id=? AND i.producto_id=d.producto_id AND i.sucursal_id=?", id, p.get(0).get("sucursal_id"));
+                        	Db.update(c, "UPDATE pedido SET estado='CANCELADO' WHERE id=?", id);
+                        	c.commit();
+                        	ok = true;
+                    	} else {
+                        	c.rollback();
+                    	}
+                	} catch (SQLException | RuntimeException e) {
+                    	c.rollback();
+                    	throw e;
+                	}
+            	} catch (SQLException e) {
+                	throw new ServletException(e);
+            	}
+        	}
+        	res.sendRedirect(ok ? "pedido?cancelado=" + id : "pedido?error=cancelar");
+    	}
 
 	/** Guarda el mensaje en la sesión y vuelve al carrito, que lo muestra. */
 	private static void fallo(HttpServletRequest req, HttpServletResponse res, String msg) throws IOException {
