@@ -1,16 +1,16 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
 <%@ include file="header.jspf" %>
-<h1>Reporte de ventas</h1>
-<form class="filtros" method="get" action="${ctx}/admin/reportes">
+<h1>${base == '/vendedor/reportes' ? 'Ventas de mi sucursal' : 'Reporte de ventas'}</h1>
+<form class="filtros" method="get" action="${ctx}${base}">
   <label>Desde<input type="date" name="desde" value="${param.desde}"></label>
   <label>Hasta<input type="date" name="hasta" value="${param.hasta}"></label>
   <button class="btn">Filtrar</button>
-  <c:if test="${not empty param.desde or not empty param.hasta}"><a href="${ctx}/admin/reportes">Quitar filtro</a></c:if>
+  <c:if test="${not empty param.desde or not empty param.hasta}"><a href="${ctx}${base}">Quitar filtro</a></c:if>
 </form>
 <c:if test="${not empty error}"><p class="alert">${error}</p></c:if>
 
 <c:if test="${empty error}">
-  <h2>Ventas por sucursal</h2>
+  <h2>${base == '/vendedor/reportes' ? 'Ventas' : 'Ventas por sucursal'}</h2>
   <c:set var="granTotal" value="0"/><c:set var="granPedidos" value="0"/><c:set var="maxVenta" value="0"/>
   <c:forEach var="s" items="${porSucursal}">
     <c:set var="granTotal" value="${granTotal + s.total}"/><c:set var="granPedidos" value="${granPedidos + s.pedidos}"/>

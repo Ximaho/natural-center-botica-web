@@ -1,6 +1,7 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
 <%@ include file="header.jspf" %>
 <form class="panel narrow" method="post" action="${ctx}/registro">
+    <img class="form-logo" src="${ctx}/img/logo-natural-center-sm.jpg" alt="Natural Center" width="96" height="64">
     <h1>Crear cuenta de cliente</h1>
     <c:if test="${not empty error}">
         <p class="alert">${error}</p>

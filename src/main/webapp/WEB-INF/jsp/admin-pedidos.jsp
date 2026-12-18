@@ -9,5 +9,5 @@
 <td><form class="inline" method="post" action="${ctx}${base}"><input type="hidden" name="id" value="${p.id}">
 <select name="estado" style="width:auto" ${p.estado == 'CANCELADO' ? 'disabled' : ''}><c:forEach var="e" items="${estados}"><option ${e == p.estado ? 'selected' : ''}>${e}</option></c:forEach></select>
 <button class="btn" ${p.estado == 'CANCELADO' ? 'disabled' : ''}>Guardar</button></form></td></tr></c:forEach></table>
-<p class="muted">Al marcar un pedido como CANCELADO, las unidades vuelven al inventario de su sucursal. Un pedido cancelado ya no se puede cambiar.</p></c:if>
+<p class="muted">Marca cada pedido como LISTO cuando esté alistado y ENTREGADO cuando se despache. Al marcarlo como CANCELADO, las unidades vuelven al inventario de su sucursal. Un pedido cancelado ya no se puede cambiar.</p></c:if>
 <%@ include file="footer.jspf" %>

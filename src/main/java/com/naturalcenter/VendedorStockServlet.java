@@ -4,21 +4,30 @@ import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.util.*;
 
-/** El vendedor actualiza las existencias de SU sucursal (la sucursal sale de la sesión, no del formulario). */
+/**
+ * El vendedor CONSULTA las existencias de todas las sucursales (solo lectura). Modificar el stock es del
+ * administrador (/admin). Por eso esta clase no tiene doPost: cualquier POST responde 405.
+ */
 @WebServlet("/vendedor/stock")
 public class VendedorStockServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-		Integer suc = AdminPedidosServlet.sucursalDe(req);
-		req.setAttribute("sucursal", Db.query("SELECT nombre FROM sucursal WHERE id=?", suc).get(0).get("nombre"));
-		req.setAttribute("productos", Db.query("SELECT p.id, p.nombre, p.presentacion, COALESCE(i.stock,0) stock FROM producto p LEFT JOIN inventario i ON i.producto_id=p.id AND i.sucursal_id=? WHERE p.activo ORDER BY p.nombre", suc));
+		var sucursales = Db.sucursales();
+		Map<Integer, Map<Integer, Integer>> stock = new HashMap<>();
+		for (var f : Db.query("SELECT producto_id, sucursal_id, stock FROM inventario"))
+			stock.computeIfAbsent((Integer) f.get("producto_id"), k -> new HashMap<>()).put((Integer) f.get("sucursal_id"), (Integer) f.get("stock"));
+		List<Map<String, Object>> filas = new ArrayList<>();
+		for (var p : Db.query("SELECT id, nombre, presentacion FROM producto WHERE activo ORDER BY nombre")) {
+			List<Integer> porSucursal = new ArrayList<>();
+			for (var s : sucursales)
+				porSucursal.add(stock.getOrDefault((Integer) p.get("id"), Map.of()).getOrDefault((Integer) s.get("id"), 0));
+			p.put("stocks", porSucursal);
+			filas.add(p);
+		}
+		req.setAttribute("sucursales", sucursales);
+		req.setAttribute("miSucursal", AdminPedidosServlet.sucursalDe(req));
+		req.setAttribute("productos", filas);
 		req.getRequestDispatcher("/WEB-INF/jsp/vendedor-stock.jsp").forward(req, res);
-	}
-
-	protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-		Integer suc = AdminPedidosServlet.sucursalDe(req), id = Db.toInt(req.getParameter("id")), n = Db.toInt(req.getParameter("cantidad"));
-		if (id != null && n != null && n >= 0)
-			Db.update("INSERT INTO inventario(producto_id,sucursal_id,stock) VALUES (?,?,?) ON CONFLICT (producto_id,sucursal_id) DO UPDATE SET stock=EXCLUDED.stock", id, suc, n);
-		res.sendRedirect("stock");
 	}
 }
