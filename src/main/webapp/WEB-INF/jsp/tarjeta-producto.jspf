@@ -1,0 +1,41 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Tarjeta de producto del catálogo y de favoritos (variable p; opcionales: favoritos, volver). --%>
+<article class="card">
+    <c:if test="${p.descuento_pct > 0}"><span class="badge">-${p.descuento_pct}%</span></c:if>
+    <c:choose>
+        <c:when test="${sessionScope.usuario.rol == 'CLIENTE'}">
+            <c:set var="esFav" value="${not empty favoritos and favoritos.contains(p.id)}" />
+            <form class="fav" method="post" action="${ctx}/favoritos">
+                <input type="hidden" name="accion" value="alternar"><input type="hidden" name="id" value="${p.id}">
+                <input type="hidden" name="volver" value="<c:out value='${volver}'/>">
+                <button class="fav-btn ${esFav ? 'on' : ''}" aria-pressed="${esFav}"
+                    aria-label="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}"
+                    title="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}">${esFav ? '♥' : '♡'}</button>
+            </form>
+        </c:when>
+        <c:when test="${empty sessionScope.usuario}">
+            <div class="fav"><a class="fav-btn" href="${ctx}/login" aria-label="Inicia sesión para guardar favoritos"
+                    title="Inicia sesión para guardar favoritos">♡</a></div>
+        </c:when>
+    </c:choose>
+    <a href="${ctx}/producto?id=${p.id}">
+        <div class="img"><%@ include file="imagen.jspf" %></div>
+    </a>
+    <small><c:out value="${p.categoria}" /></small>
+    <h3><c:out value="${p.nombre}" /></h3>
+    <p class="muted"><c:out value="${p.presentacion}" /></p>
+    <p class="price">
+        <fmt:formatNumber value="${p.precio_final}" type="currency" currencySymbol="$" maxFractionDigits="0" />
+        <c:if test="${p.descuento_pct > 0}"><s>
+                <fmt:formatNumber value="${p.precio}" type="currency" currencySymbol="$" maxFractionDigits="0" />
+            </s></c:if>
+    </p>
+    <p class="${p.stock > 0 ? 'ok' : 'no'}">${p.stock > 0 ? 'Disponible' : 'Agotado'}</p>
+    <c:if test="${p.stock > 0 and (empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE')}">
+        <form method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="agregar"><input
+                type="hidden" name="id" value="${p.id}">
+            <input class="qty" type="number" name="cantidad" value="1" min="1" max="${p.stock}"
+                aria-label="Cantidad"><button class="btn">Agregar</button>
+        </form>
+    </c:if>
+</article>

@@ -6,7 +6,7 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.util.Map;
 
-/** UTF-8 + control de acceso por rol: /admin/* solo ADMIN, /vendedor/* solo VENDEDOR, /pedido y /perfil con sesión. */
+/** UTF-8 + control de acceso por rol: /admin/* solo ADMIN, /vendedor/* solo VENDEDOR, /pedido, /perfil y /favoritos con sesión. */
 @WebFilter("/*")
 public class AuthFilter implements Filter {
 	@SuppressWarnings("unchecked")
@@ -18,7 +18,7 @@ public class AuthFilter implements Filter {
 		Map<String, Object> u = (Map<String, Object>) req.getSession().getAttribute("usuario");
 		Object rol = u == null ? null : u.get("rol");
 		boolean admin = path.startsWith("/admin"), vend = path.startsWith("/vendedor");
-		boolean privada = admin || vend || path.equals("/pedido") || path.equals("/perfil");
+		boolean privada = admin || vend || path.equals("/pedido") || path.equals("/perfil") || path.equals("/favoritos");
 		if (privada && (u == null || (admin && !"ADMIN".equals(rol)) || (vend && !"VENDEDOR".equals(rol)))) {
 			res.sendRedirect(req.getContextPath() + "/login");
 			return;
