@@ -10,15 +10,17 @@
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
                 <title>Natural Center + Botica</title>
+                <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌿%3C/text%3E%3C/svg%3E">
+                <link rel="preload" href="${ctx}/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
                 <link rel="stylesheet" href="${ctx}/css/style.css">
             </head>
 
             <body>
-                <header class="top"><a class="logo" href="${ctx}/catalogo">🌿 Natural Center <span>+ Botica</span></a>
+                <header class="top"><a class="logo" href="${ctx}/catalogo"><img class="logo-img" src="${ctx}/img/logo-natural-center-sm.jpg" alt="" width="72" height="48"><span class="marca"><strong>Natural Center</strong><em>Casa naturista + Botica</em></span></a>
                     <nav><a href="${ctx}/catalogo">Catálogo</a>
                         <c:if test="${sessionScope.usuario.rol == 'ADMIN'}"><a href="${ctx}/admin">Productos</a><a href="${ctx}/admin/pedidos">Pedidos</a><a href="${ctx}/admin/descuentos">Descuentos</a><a href="${ctx}/admin/reportes">Reportes</a><a href="${ctx}/admin/usuarios">Usuarios</a>
                         </c:if>
-                        <c:if test="${sessionScope.usuario.rol == 'VENDEDOR'}"><a href="${ctx}/vendedor/pedidos">Pedidos</a><a href="${ctx}/vendedor/stock">Stock</a></c:if>
+                        <c:if test="${sessionScope.usuario.rol == 'VENDEDOR'}"><a href="${ctx}/vendedor/pedidos">Pedidos</a><a href="${ctx}/vendedor/stock">Inventario</a><a href="${ctx}/vendedor/reportes">Ventas</a></c:if>
                         <c:if test="${sessionScope.usuario.rol == 'CLIENTE'}"><a href="${ctx}/pedido">Mis pedidos</a>
                         </c:if>
                         <c:if test="${not empty sessionScope.usuario}"><a href="${ctx}/perfil">Mi perfil</a></c:if>

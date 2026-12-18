@@ -9,7 +9,8 @@ import java.util.*;
 
 /**
  * HU-21: ver pedidos y cambiar su estado. El ADMIN ve todos (/admin/pedidos); el VENDEDOR solo los de su
- * sucursal (/vendedor/pedidos). Cancelar devuelve el stock a la sucursal.
+ * sucursal (/vendedor/pedidos). Ambos pueden despacharlos (LISTO / ENTREGADO) y cancelarlos; cancelar devuelve
+ * el stock a la sucursal.
  */
 @WebServlet({ "/admin/pedidos", "/vendedor/pedidos" })
 public class AdminPedidosServlet extends HttpServlet {

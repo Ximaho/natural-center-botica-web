@@ -30,8 +30,9 @@ El negocio atiende en sus locales y a domicilio, pero no tiene un catálogo digi
 - Mi perfil: teléfono, dirección, barrio, municipio y contraseña (la dirección se usa al pedir a domicilio).
 
 **Vendedor** (pertenece a una sucursal)
-- Ve y cambia el estado de los pedidos **de su sucursal**.
-- Actualiza las existencias de su sucursal.
+- Revisa los pedidos **de su sucursal**, los despacha (LISTO / ENTREGADO) y los cancela (al cancelar, las unidades vuelven al inventario).
+- Ve las ventas de su sucursal (mismo reporte del administrador, limitado a la suya).
+- Consulta el inventario de **todas** las sucursales, solo lectura. No puede modificar el stock: eso es del administrador.
 
 **Administrador**
 - Crear y editar productos (precio, categoría, imagen opcional).
@@ -83,7 +84,7 @@ natural-center/
     │   ├── AdminPedidosServlet.java    # pedidos y estados: admin y vendedor (HU-21)
     │   ├── AdminDescuentosServlet.java # descuentos con fechas
     │   ├── AdminUsuariosServlet.java   # crear/activar usuarios
-    │   ├── VendedorStockServlet.java   # stock de la sucursal del vendedor
+    │   ├── VendedorStockServlet.java   # consulta de stock (solo lectura) para el vendedor
     │   └── ReportesServlet.java        # reporte de ventas (HU-25)
     └── webapp/
         ├── index.jsp

@@ -1,6 +1,22 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
 <%@ include file="header.jspf" %>
-<h1>Catálogo de productos</h1>
+<c:choose>
+<c:when test="${empty param.q and empty param.cat and (empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE')}">
+<section class="hero">
+  <div>
+    <h1>Naturaleza para cuidar tu salud</h1>
+    <p>Plantas medicinales, suplementos, homeopatía e infusiones. Recoge tu pedido en Andalucía o Bugalagrande, o pídelo a domicilio.</p>
+    <a class="btn" href="#productos">Ver productos</a>
+  </div>
+  <figure class="hero-art">
+    <img class="nc" src="${ctx}/img/logo-natural-center.jpg" alt="Casa Naturista Natural Center, el centro de tu salud" width="640" height="425">
+    <img class="bo" src="${ctx}/img/logo-botica.jpg" alt="Botica, la esencia de la naturaleza: fórmulas magistrales a base de extracto de plantas medicinales" width="640" height="475">
+  </figure>
+</section>
+<h2 class="titulo-sec" id="productos">Catálogo de productos</h2>
+</c:when>
+<c:otherwise><h1 id="productos">Catálogo de productos</h1></c:otherwise>
+</c:choose>
 <form class="filtros" method="get" action="${ctx}/catalogo">
   <input name="q" value="${param.q}" placeholder="Buscar producto...">
   <select name="cat"><option value="">Todas las categorías</option>

@@ -1,6 +1,12 @@
 <%@ page pageEncoding="UTF-8" %>
     </main>
-    <footer>Natural Center + Botica · Andalucía y Bugalagrande, Valle del Cauca · Prototipo académico</footer>
+    <footer>
+        <div class="pie">
+            <img src="${pageContext.request.contextPath}/img/logo-natural-center-sm.jpg" alt="Natural Center" width="78" height="52">
+            <img src="${pageContext.request.contextPath}/img/logo-botica-sm.jpg" alt="Botica" width="70" height="52">
+            <p><strong>Natural Center + Botica</strong><br>Sucursales en Andalucía y Bugalagrande, Valle del Cauca<br>Prototipo académico</p>
+        </div>
+    </footer>
     </body>
 
     </html>
