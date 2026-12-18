@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- HU-20: imagen del producto (variable p). Sin imagen, o si la URL falla, se muestra el emoji de la categoría. --%>
+<c:choose>
+    <c:when test="${not empty p.imagen_url}">
+        <c:set var="srcImg" value="${p.imagen_url}" />
+        <c:if test="${not fn:startsWith(srcImg, 'http://') and not fn:startsWith(srcImg, 'https://')}">
+            <c:set var="srcImg" value="${ctx}${fn:startsWith(srcImg, '/') ? '' : '/'}${srcImg}" />
+        </c:if>
+        <img src="<c:out value='${srcImg}'/>" alt="<c:out value='${p.nombre}'/>" loading="lazy"
+            data-icono="<c:out value='${p.icono}'/>"
+            onerror="var s=document.createElement('span');s.textContent=this.dataset.icono;this.replaceWith(s)">
+    </c:when>
+    <c:otherwise><c:out value="${p.icono}" /></c:otherwise>
+</c:choose>
